@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!entrypoint.sh
+!app/
+!app/**
+**/__pycache__/
+**/*.py[cod]

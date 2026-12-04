@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>曲库控制台 · 网易云音乐下载器</title>
+  <link rel="stylesheet" href="/assets/tailwind-utils.css">
+  <script defer src="/assets/alpine-csp.min.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#211e31;--panel:#2b283d;--panel2:#332f47;--line:#48425c;--text:#f7f4ff;--muted:#bdb7ce;--accent:#ff6b3d;--mint:#78e0bd;--warn:#ffd08b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#4b3a63 0,#211e31 42%,#171522 100%);color:var(--text);font:15px/1.55 system-ui,sans-serif;min-height:100vh}
+    [x-cloak]{display:none!important}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.04em;line-height:1.2}
+    h2{font-size:21px;margin-bottom:5px}h3{font-size:16px}.muted{color:var(--muted)}.small{font-size:13px}
+    .shell{width:min(1380px,100% - 52px);margin:0 auto;padding:30px 0 70px}.eyebrow{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:.16em;margin-bottom:9px}
+    .intro{margin-top:8px}.pill{display:inline-block;border-radius:20px;border:1px solid var(--line);color:var(--accent);padding:4px 10px;font-size:12px;white-space:nowrap}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0 22px;padding:7px;border:1px solid #514a66;border-radius:16px;background:#252238cc;backdrop-filter:blur(14px)}
+    button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+    .button{border:1px solid var(--line);border-radius:11px;background:#373249;padding:9px 15px;font-weight:700;min-height:42px;transition:.2s}
+    .button:hover:not(:disabled){border-color:var(--mint);transform:translateY(-1px)}.button:disabled{opacity:.44;cursor:not-allowed}
+    .primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 20px #ff6b3d44}.tabs button{background:transparent;color:var(--muted);border-color:transparent}
+    .tabs button[aria-current="page"]{color:#fff;border-color:#6c5a7d;background:linear-gradient(135deg,#4a3f58,#383149);box-shadow:0 6px 16px #0002}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .panel{border:1px solid #4a435f;border-radius:18px;background:linear-gradient(145deg,#302c43,#262336);padding:26px;min-width:0;box-shadow:0 16px 38px #0b091333}
+    .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+    .space{margin-top:14px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .field{min-height:44px;width:100%;max-width:520px;padding:9px 13px;border:1px solid #514a66;border-radius:12px;background:#211e31}
+    .field.compact{width:auto}.field-label{display:block;margin-bottom:5px;font-weight:620}
+    .file{max-width:100%;color:var(--muted)}.file::file-selector-button{margin-right:8px}
+    .notice{padding:10px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#14232a}
+    .notice.error,.warning{color:var(--warn)}.qr{display:block;width:min(224px,100%);height:auto;border:1px solid var(--line);border-radius:8px}
+    .qr-status{margin-top:8px}.qr-challenge:empty{display:none}
+    /* The NetEase captcha is taller than the default float widget.  Keep the
+       isolated frame tall enough to show the full puzzle image and slider
+       instead of clipping its top/bottom inside the console card. */
+    .qr-challenge{width:100%;max-width:560px;overflow:hidden;border:1px solid #d9e2ec;border-radius:12px;background:#fff;box-shadow:0 10px 28px #0003}
+    .qr-challenge iframe{display:block;width:100%;height:438px;border:0;background:#fff}
+    .cookie-help summary{cursor:pointer;color:var(--accent);font-weight:620}.cookie-help ol{margin:8px 0;padding-inline-start:20px}
+    .cookie-help li+li{margin-top:5px}.cookie-help a{color:var(--accent);text-decoration:underline}
+    .data{display:grid;grid-template-columns:1fr auto;gap:7px 14px;margin:14px 0 0}.data dd{margin:0;text-align:right}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:14px}
+    table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+    th,td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+    th{background:#192330;color:var(--muted);white-space:nowrap}tbody tr:last-child td{border-bottom:0}
+    .empty{padding:15px 12px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;margin-top:14px}
+    .song-title{font-weight:650;overflow-wrap:anywhere}.break{overflow-wrap:anywhere}.nowrap{white-space:nowrap}
+    input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+    @media(max-width:600px){
+      .shell{padding-top:24px}.panel{padding:14px}.tabs button{padding-inline:8px}.status-flag{display:none}
+      .qr-challenge{max-width:100%}.qr-challenge iframe{height:438px}
+    }
+    :root{color-scheme:light;--bg:#e8efea;--panel:#f7faf7;--panel2:#edf3ee;--line:#cddbd2;--text:#192820;--muted:#51675a;--accent:#207650;--mint:#246e50;--warn:#944720;--active:#d9eae0}
+    :root[data-theme=dark]{color-scheme:dark;--bg:#171e1b;--panel:#202824;--panel2:#27322c;--line:#36453d;--text:#edf4ee;--muted:#acbdb1;--accent:#85d4a9;--mint:#8adbb2;--warn:#ffc48e;--active:#304b3c}
+    body{background:var(--bg);font:15px/1.65 'Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif}.shell{margin:18px 18px 18px 150px;width:auto;min-height:calc(100vh - 36px);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,54px)}header{margin-bottom:32px}.eyebrow{letter-spacing:.09em;font-weight:600}h1{font-size:clamp(28px,3vw,40px);letter-spacing:-.035em}h2{font-size:21px}.tabs{position:fixed;inset:18px auto 18px 14px;width:122px;flex-flow:column nowrap;padding:10px;margin:0;border-color:var(--line);background:var(--panel);backdrop-filter:none}.tabs::before{content:'曲库工作台';color:var(--mint);font-weight:700;padding:12px 4px;border-bottom:1px solid var(--line);margin-bottom:8px;text-align:center}.button,.field,.notice,th{background:var(--panel2);border-color:var(--line)}.button{font-weight:550}.tabs button[aria-current=page]{background:var(--active);color:var(--mint);border-color:var(--line);box-shadow:none}.primary{color:var(--panel);background:var(--accent);box-shadow:none}.panel{background:var(--panel);border-color:var(--line);box-shadow:none;padding:clamp(18px,2.3vw,36px)}.field{background:var(--panel);min-width:0;max-width:min(520px,100%)}.tabs .mode{margin-top:auto;border-color:var(--line);border-radius:20px}.data dt,.data dd{padding:7px 0;border-bottom:1px solid var(--line)}select,select option{background:var(--panel);color:var(--text)}select option:checked,select option:hover{background:var(--active);color:var(--mint)}@supports (appearance:base-select){select.field,select.field::picker(select){appearance:base-select}select.field::picker(select){background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:5px;max-height:45vh;overflow:auto}select.field option{padding:6px 10px;border-radius:7px}select.field option:focus-visible{background:var(--active)}}
+    @media(max-width:760px){.shell{margin:8px;padding:16px;width:auto}.tabs{position:static;width:100%;display:flex;flex-flow:row wrap;margin-bottom:16px;padding:5px;gap:3px}.tabs::before{display:none}.tabs .mode{margin:0}.tabs button{padding:5px 8px;font-size:13px}.panel{padding:16px}.field.compact{max-width:100%}header{margin-bottom:16px}}
+    @font-face{font-family:Montserrat;src:url('/assets/Montserrat-VF.ttf') format('truetype');font-weight:100 900;font-display:swap}
+    body{font-family:Montserrat,'PingFang SC','Microsoft YaHei UI','Noto Sans CJK SC',sans-serif;font-size:14px;line-height:1.65}
+    h1{font-size:clamp(25px,2.5vw,34px);font-weight:650;letter-spacing:-.025em}h2{font-size:19px;font-weight:650}h3{font-size:15px;font-weight:600}.small,.pill{font-size:12px}.eyebrow{font-size:11px;font-weight:650}.button,.field,table,.tabs::before{font-size:13px}.field-label,.song-title{font-weight:600}th{font-size:12px;font-weight:600}input,button,select{font-family:inherit}code,kbd{font-size:.92em}
+  </style>
+</head>
+<body>
+<noscript>控制台需要启用 JavaScript。</noscript>
+<main class="shell" x-data="consoleApp" x-cloak>
+  <header class="flex items-start justify-between gap-4">
+    <div>
+      <p class="eyebrow">夏日玻璃 / MUSIC LIBRARY</p>
+      <h1>网易云音乐下载器</h1>
+      <p class="intro muted">下载账号有权获取的音乐，或将本地 NCM 文件整理到曲库。</p>
+    </div>
+    <span class="pill status-flag" x-text="connection"></span>
+  </header>
+  <nav class="tabs" aria-label="控制台">
+    <button type="button" class="button" :aria-current="tab === 'auth' ? 'page' : 'false'" @click="openTab('auth')">账号与设置</button>
+    <button type="button" class="button" :aria-current="tab === 'music' ? 'page' : 'false'" @click="openTab('music')">歌单与收藏</button>
+    <button type="button" class="button" :aria-current="tab === 'ncm' ? 'page' : 'false'" @click="openTab('ncm')">NCM 解密</button>
+    <button type="button" class="button" :aria-current="tab === 'tasks' ? 'page' : 'false'" @click="openTab('tasks')">任务队列</button>
+    <button class="button mode" type="button" @click="toggleTheme" x-text="themeLabel"></button>
+  </nav>
+
+  <p class="notice" :class="bad ? 'error' : ''" x-show="notice" x-text="notice" role="status"></p>
+
+  <section x-show="tab === 'auth'" class="split" aria-label="账号与设置">
+    <div class="panel">
+      <h2>网易云账号</h2>
+      <p class="muted" x-text="accountText"></p>
+      <p class="muted small" x-show="vipText" x-text="vipText"></p>
+      <div class="actions space">
+        <button type="button" class="button primary" @click="beginQr" :disabled="authBusy">获取登录二维码</button>
+        <button type="button" class="button" @click="checkStatus" :disabled="authBusy">刷新状态</button>
+        <button type="button" class="button" @click="logout" :disabled="authBusy" x-show="account.logged_in">退出登录</button>
+      </div>
+      <div class="space" x-show="qrImage">
+        <img class="qr" :src="qrImage" alt="网易云音乐登录二维码" width="224" height="224">
+        <p class="small muted qr-status" x-text="qrText" role="status"></p>
+        <div class="actions space" x-show="qrCanVerify">
+          <button type="button" class="button primary" x-show="!qrChallengeOpen" @click="openQrVerification">开始安全验证</button>
+          <button type="button" class="button" x-show="qrChallengeOpen" @click="closeQrVerification">关闭验证</button>
+        </div>
+        <div class="qr-challenge" x-ref="qrChallenge"></div>
+      </div>
+      <details class="cookie-help space" x-ref="cookieHelp">
+        <summary>网页版登录与导入步骤</summary>
+        <ol class="small muted">
+          <li>打开 <a href="https://music.163.com/" target="_blank" rel="noopener noreferrer">网易云音乐官网</a>，登录并完成官网提示的验证。</li>
+          <li>在官网页按 <kbd>F12</kbd>，打开「应用（Application）→ 存储 → Cookie」，选中 <code>music.163.com</code>，复制 <code>MUSIC_U</code> 的值。</li>
+          <li>把值粘贴到下方，点「验证并保存」。页面显示账号昵称后，才算导入成功。</li>
+        </ol>
+        <p class="small muted">只粘贴到你自己的控制台，不要截图或发送登录凭据。</p>
+      </details>
+      <form class="space" @submit.prevent="saveCookie($event)">
+        <label class="field-label" for="music-u">导入 MUSIC_U</label>
+        <div class="actions">
+          <input class="field" id="music-u" name="music_u" type="password" autocomplete="off" spellcheck="false" maxlength="8192" required placeholder="粘贴从网易云官网取得的 MUSIC_U 值">
+          <button class="button" :disabled="authBusy">验证并保存</button>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>运行设置</h2>
+      <p class="muted small">以下为当前生效配置。修改项目的 <code>.env</code> 后重新创建容器。</p>
+      <dl class="data">
+        <dt>默认音质</dt><dd x-text="qualityName(settings.default_quality)"></dd>
+        <dt>目录结构</dt><dd x-text="settings.folder_structure === 'artist_album' ? '歌手 / 专辑' : '按歌单'"></dd>
+        <dt>下载并发</dt><dd x-text="settings.download_concurrency"></dd>
+        <dt>歌词</dt><dd x-text="lyricSettings"></dd>
+        <dt>收件箱监听</dt><dd x-text="settings.watch_inbox_enabled ? '已启用' : '已关闭'"></dd>
+        <dt>解密后的原件</dt><dd x-text="settings.delete_ncm_after_decrypt ? '删除' : '归档至 processed'"></dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" x-show="tab === 'music'" aria-label="歌单与收藏">
+    <h2>歌单与收藏</h2>
+    <p class="muted">从账号读取歌单，或直接输入歌曲、歌单的分享链接。</p>
+    <div class="actions space">
+      <button type="button" class="button" @click="loadPlaylists(0)">加载我的歌单</button>
+      <select class="field compact" aria-label="选择歌单" x-model="playlistId" @change="selectPlaylist">
+        <option value="">选择歌单</option>
+        <template x-for="item in playlists" :key="item.id">
+          <option :value="item.id" x-text="playlistLabel(item)"></option>
+        </template>
+      </select>
+      <button type="button" class="button" x-show="hasMorePlaylists" @click="morePlaylists">更多歌单</button>
+    </div>
+    <form class="actions space" @submit.prevent="resolveMedia">
+      <input class="field" aria-label="分享链接或数字 ID" x-model="resource" required maxlength="2048" placeholder="粘贴网易云分享链接，或输入数字 ID">
+      <select class="field compact" aria-label="数字 ID 类型" x-model="resourceKind">
+        <option value="song">歌曲 ID</option><option value="playlist">歌单 ID</option>
+      </select>
+      <button class="button" :disabled="musicBusy">读取</button>
+    </form>
+
+    <div class="space" x-show="songs.length > 0">
+      <h3 x-text="musicTitle"></h3>
+      <div class="actions space">
+        <button type="button" class="button" @click="toggleAll" x-text="allSelected ? '取消本页选择' : '选择本页'"></button>
+        <select class="field compact" aria-label="下载音质" x-model="quality">
+          <option value="">默认音质</option><option value="jymaster">超清母带</option><option value="hires">Hi-Res</option>
+          <option value="lossless">无损</option><option value="exhigh">极高</option><option value="standard">标准</option>
+        </select>
+        <button type="button" class="button primary" @click="queueSelection" :disabled="musicBusy || selected.length === 0" x-text="'加入队列 (' + selected.length + ')'"></button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">选择</th><th scope="col">曲目</th><th scope="col">歌手</th><th scope="col">专辑</th></tr></thead>
+          <tbody>
+            <template x-for="song in songs" :key="song.id">
+              <tr>
+                <td><input type="checkbox" :aria-label="'选择 ' + song.title" :checked="selected.includes(song.id)" @change="toggleSong(song.id)"></td>
+                <td class="song-title" x-text="song.title"></td><td x-text="song.artist"></td><td x-text="song.album"></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="empty" x-show="songs.length === 0">还没有曲目，先选择歌单或读取分享链接。</p>
+    <div class="actions space" x-show="total > pageSize">
+      <button type="button" class="button" @click="previousPage" :disabled="musicBusy || offset === 0">上一页</button>
+      <button type="button" class="button" @click="nextPage" :disabled="musicBusy || !hasNextPage">下一页</button>
+      <span class="muted small" x-text="pageLabel"></span>
+    </div>
+  </section>
+
+  <section class="panel" x-show="tab === 'ncm'" aria-label="NCM 解密">
+    <h2>NCM 收件箱</h2>
+    <p class="muted">上传后直接入队。也可把文件复制到收件箱目录，复制完成后点「扫描入队」。</p>
+    <form class="actions space" @submit.prevent="uploadNcm($event)">
+      <input class="file" name="ncm_files" type="file" aria-label="选择 NCM 文件" accept=".ncm" multiple required>
+      <button class="button primary" :disabled="ncmBusy">上传并入队</button>
+    </form>
+    <div class="actions space">
+      <button type="button" class="button" @click="refreshInbox">刷新收件箱</button>
+      <button type="button" class="button" @click="scanInbox" :disabled="ncmBusy">扫描入队</button>
+    </div>
+    <div class="table-wrap" x-show="inbox.length > 0">
+      <table>
+        <thead><tr><th scope="col">文件</th><th scope="col">大小</th></tr></thead>
+        <tbody><template x-for="file in inbox" :key="file.name"><tr><td x-text="file.name"></td><td x-text="sizeLabel(file.size)"></td></tr></template></tbody>
+      </table>
+    </div>
+    <p class="empty" x-show="inbox.length === 0">收件箱目前为空。</p>
+  </section>
+
+  <section class="panel" x-show="tab === 'tasks'" aria-label="任务队列">
+    <div class="flex items-start justify-between flex-wrap gap-3">
+      <div><h2>任务队列</h2><p class="muted" :class="queue.paused ? 'warning' : ''" x-text="queueText"></p></div>
+      <div class="actions">
+        <button type="button" class="button" @click="refreshTasks()">刷新</button>
+        <button type="button" class="button" @click="setQueue('pause')" :disabled="queue.paused">暂停下载</button>
+        <button type="button" class="button primary" @click="setQueue('resume')" :disabled="!queue.paused">继续下载</button>
+      </div>
+    </div>
+    <div class="actions space">
+      <select class="field compact" aria-label="按状态筛选" x-model="taskFilter">
+        <option value="">全部状态</option><option value="PENDING">待处理</option><option value="RUNNING">处理中</option><option value="DONE">完成</option>
+        <option value="FAILED">失败</option><option value="SKIPPED_EXISTS">已存在</option><option value="SKIPPED_TRIAL">仅试听</option>
+      </select>
+    </div>
+    <div class="table-wrap" x-show="filteredTasks.length > 0">
+      <table>
+        <thead><tr><th scope="col">任务</th><th scope="col">状态</th><th scope="col">实际音质</th><th scope="col">输出 / 原因</th><th scope="col">操作</th></tr></thead>
+        <tbody>
+          <template x-for="task in filteredTasks" :key="task.id">
+            <tr>
+              <td><div class="song-title" x-text="task.title"></div><div class="muted small" x-text="taskKind(task)"></div></td>
+              <td class="nowrap" x-text="statusName(task.status)"></td><td class="nowrap" x-text="qualityName(task.actual_quality)"></td>
+              <td class="break"><div class="warning small" x-text="task.error"></div><div class="small muted" x-text="task.output_path"></div></td>
+              <td><button type="button" class="button nowrap" x-show="task.status === 'FAILED'" @click="retryTask(task.id)">重试</button></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" x-show="filteredTasks.length === 0">没有符合条件的任务。</p>
+  </section>
+</main>
+<script id="app-code">
+try{document.documentElement.dataset.theme=localStorage.getItem("summer-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch{}
+document.addEventListener("alpine:init", () => {
+  const labels = {jymaster:"超清母带", hires:"Hi-Res", lossless:"无损", exhigh:"极高", standard:"标准"};
+  const states = {PENDING:"待处理", RUNNING:"处理中", DONE:"完成", FAILED:"失败", SKIPPED_EXISTS:"已存在", SKIPPED_TRIAL:"仅试听"};
+
+  async function api(path, body) {
+    const options = body === undefined ? {} : body instanceof FormData
+      ? {method:"POST", body}
+      : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+    const response = await fetch(path, options);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(typeof payload.detail === "string" ? payload.detail : `请求失败（${response.status}）`);
+      error.code = payload.code;
+      throw error;
+    }
+    return payload;
+  }
+
+  Alpine.data("consoleApp", () => {
+    let source, fallbackTimer, qrTimer, qrExpiryTimer, qrFrameTimer, qrFlow, qrFrame, qrListener, qrEpoch = 0;
+    const clearFallback = () => { clearInterval(fallbackTimer); fallbackTimer = undefined; };
+    return {
+      dark:false, get themeLabel(){return this.dark ? "切换至浅色" : "切换至深色"}, toggleTheme(){this.dark=!this.dark;document.documentElement.dataset.theme=this.dark?"dark":"light";try{localStorage.setItem("summer-theme",document.documentElement.dataset.theme)}catch{}},
+      tab:"auth", notice:"", bad:false, connection:"正在连接",
+      settings:{}, account:{logged_in:false}, authBusy:false, qrImage:null, qrText:"",
+      qrCanVerify:false, qrChallengeOpen:false,
+      playlists:[], playlistId:"", playlistOffset:null, resource:"", resourceKind:"song",
+      songScope:"", musicTitle:"", songs:[], selected:[], quality:"", musicBusy:false,
+      total:0, offset:0, nextOffset:null, pageSize:100,
+      inbox:[], ncmBusy:false, tasks:[], taskFilter:"", queue:{paused:false},
+
+      init() {
+        this.dark=document.documentElement.dataset.theme==="dark";
+        this.loadSettings();
+        this.checkStatus();
+        qrListener = event => this.receiveQrVerification(event);
+        window.addEventListener("message", qrListener);
+        source = new EventSource("/api/tasks/stream");
+        source.addEventListener("tasks", event => {
+          const snapshot = JSON.parse(event.data);
+          this.tasks = snapshot.tasks;
+          this.queue = snapshot.queue;
+          this.connection = "实时连接";
+          clearFallback();
+        });
+        source.onerror = () => {
+          this.connection = "正在重连";
+          if (!fallbackTimer) {
+            this.refreshTasks(false);
+            fallbackTimer = setInterval(() => this.refreshTasks(false), 5000);
+          }
+        };
+      },
+      destroy() {
+        source?.close();
+        clearFallback();
+        window.removeEventListener("message", qrListener);
+        this.resetQr();
+      },
+      message(text, error = false) { this.notice = text; this.bad = error; },
+      fail(error) { this.message(error.message || "操作未成功，请重试", true); },
+      openTab(value) {
+        this.tab = value;
+        this.message("");
+        if (value === "ncm") this.refreshInbox();
+      },
+      async loadSettings() {
+        try { this.settings = await api("/api/settings"); }
+        catch (error) { this.fail(error); }
+      },
+      get accountText() { return this.account.logged_in ? `已登录 · ${this.account.nickname}` : "尚未登录；本地 NCM 解密不需要账号。"; },
+      get vipText() {
+        const info = this.account;
+        if (!info.vip_type) return "";
+        if (!info.vip_expires_at_ms) return "会员状态已识别，网易云未提供到期时间。";
+        const date = new Date(info.vip_expires_at_ms).toLocaleString("zh-CN");
+        return info.vip_expired ? `会员已到期 · ${date}` : `会员到期时间 · ${date}`;
+      },
+      get lyricSettings() { return !this.settings.save_lyrics ? "不保存" : this.settings.merge_tlrc ? "原词 + 翻译" : "仅原词"; },
+      get hasMorePlaylists() { return this.playlistOffset !== null; },
+      get allSelected() { return this.songs.length > 0 && this.songs.every(song => this.selected.includes(song.id)); },
+      get hasNextPage() { return this.nextOffset !== null; },
+      get pageLabel() { return `${this.offset + 1}–${Math.min(this.offset + this.pageSize, this.total)} / ${this.total}`; },
+      get filteredTasks() { return this.taskFilter ? this.tasks.filter(task => task.status === this.taskFilter) : this.tasks; },
+      get queueText() {
+        if (this.queue.reason === "rate_limit") return "网易云连续限流，队列已暂停。稍后可手动继续。";
+        if (this.queue.reason === "login") return "下载需要登录；NCM 解密仍可运行。";
+        if (this.queue.paused) return "已暂停新下载；已开始的传输可以完成。";
+        if (this.queue.backoff_seconds) return `网易云限流，${this.queue.backoff_seconds} 秒后重试。`;
+        return "队列可运行 · 显示最近 500 项任务";
+      },
+      qualityName(quality) { return labels[quality] || quality || "—"; },
+      statusName(status) { return states[status] || status; },
+      taskKind(task) { return `#${task.id} · ${task.kind === 'decrypt' ? 'NCM 解密' : '下载'}`; },
+      sizeLabel(bytes) { return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`; },
+      resetQr() {
+        qrEpoch++;
+        clearTimeout(qrTimer);
+        clearTimeout(qrExpiryTimer);
+        qrFlow = null;
+        this.closeQrVerification();
+        this.qrCanVerify = false;
+        this.qrImage = null;
+        this.qrText = "";
+      },
+      qrVerificationHelp(detail) {
+        this.resetQr();
+        this.$refs.cookieHelp.open = true;
+        this.message(detail, true);
+      },
+      expireQr(flow) {
+        if (flow !== qrFlow || flow.busy) return;
+        this.resetQr();
+        this.message("二维码已过期，请重新获取。");
+      },
+      closeQrVerification() {
+        clearTimeout(qrFrameTimer);
+        qrFrame?.remove();
+        qrFrame = null;
+        this.qrChallengeOpen = false;
+      },
+      qrVerificationUnavailable() {
+        this.closeQrVerification();
+        this.qrText = "网易验证未能加载。可重新打开验证，或在网易云官网登录。";
+        this.$refs.cookieHelp.open = true;
+      },
+      openQrVerification() {
+        if (!qrFlow?.verificationUrl || !this.qrCanVerify || qrFrame) return;
+        if (Date.now() >= qrFlow.deadline) { this.expireQr(qrFlow); return; }
+        const frame = document.createElement("iframe");
+        frame.title = "网易易盾安全验证";
+        frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+        frame.referrerPolicy = "no-referrer";
+        frame.src = qrFlow.verificationUrl.href;
+        qrFrame = frame;
+        this.qrChallengeOpen = true;
+        this.$refs.qrChallenge.append(frame);
+        qrFrameTimer = setTimeout(() => {
+          if (qrFrame === frame) this.qrVerificationUnavailable();
+        }, 24000);
+      },
+      async receiveQrVerification(event) {
+        if (!qrFrame || event.origin !== qrFlow?.verificationUrl?.origin || event.source !== qrFrame.contentWindow ||
+            !qrFlow || !this.qrCanVerify || event.data?.type !== "netease-qr-verification") return;
+        const flow = qrFlow;
+        const {state, proof, deviceToken} = event.data;
+        if (state === "ready") { clearTimeout(qrFrameTimer); return; }
+        if (state === "unavailable") { this.qrVerificationUnavailable(); return; }
+        if (state === "closed") {
+          this.closeQrVerification();
+          this.qrText = "验证已关闭，可以重新打开，不用重新扫码。";
+          return;
+        }
+        if (state !== "completed" || typeof proof !== "string" || typeof deviceToken !== "string" ||
+            !proof || !deviceToken || proof.length > 8192 || deviceToken.length > 8192) return;
+        this.closeQrVerification();
+        this.qrCanVerify = false;
+        this.qrText = "已完成操作，正在等网易云确认…";
+        await this.requestQr(flow, {proof, device_token:deviceToken});
+      },
+      updateAccount(account) {
+        if (this.account.user_id !== account.user_id) {
+          this.playlists = []; this.playlistId = ""; this.playlistOffset = null;
+          this.songs = []; this.selected = []; this.songScope = ""; this.total = 0; this.offset = 0; this.nextOffset = null;
+        }
+        this.account = account;
+      },
+      async checkStatus() {
+        if (this.authBusy) return;
+        this.authBusy = true;
+        try { this.updateAccount(await api("/api/auth/status")); }
+        catch (error) { this.fail(error); }
+        finally { this.authBusy = false; }
+      },
+      async beginQr() {
+        this.resetQr();
+        this.message("");
+        const attempt = qrEpoch;
+        this.authBusy = true;
+        try {
+          const result = await api("/api/auth/qr");
+          if (attempt !== qrEpoch) return;
+          this.qrImage = result.image;
+          this.qrText = "请用网易云音乐 App 的「扫一扫」扫码，并在手机上确认登录。";
+          const ttl = result.expires_in * 1000;
+          const frameUrl = result.verification_url && new URL(result.verification_url);
+          const verificationUrl = frameUrl && frameUrl.protocol === location.protocol &&
+            frameUrl.hostname !== location.hostname && !frameUrl.username && !frameUrl.password &&
+            frameUrl.searchParams.get("parent") === location.origin ? frameUrl : null;
+          const flow = {
+            key:result.key, deadline:Date.now() + ttl, delay:result.poll_after_seconds * 1000,
+            busy:false, verificationUrl,
+          };
+          qrFlow = flow;
+          qrExpiryTimer = setTimeout(() => this.expireQr(flow), ttl);
+          this.scheduleQr(flow);
+        } catch (error) {
+          if (attempt !== qrEpoch) return;
+          if (error.code === 8821) this.qrVerificationHelp(error.message);
+          else this.fail(error);
+        }
+        finally { this.authBusy = false; }
+      },
+      scheduleQr(flow) {
+        clearTimeout(qrTimer);
+        qrTimer = setTimeout(() => this.requestQr(flow), flow.delay);
+      },
+      async requestQr(flow, verification) {
+        if (flow !== qrFlow || flow.busy) return;
+        if (Date.now() >= flow.deadline) { this.expireQr(flow); return; }
+        flow.busy = true;
+        try {
+          const path = verification ? "/api/auth/qr/verify" : "/api/auth/qr/poll";
+          const result = await api(path, {key:flow.key, ...verification});
+          if (flow !== qrFlow) return;
+          flow.busy = false;
+          if (result.code === 803 && result.account?.logged_in) {
+            this.resetQr();
+            this.updateAccount(result.account);
+            this.message("网易云扫码登录成功");
+            return;
+          }
+          if (result.code === 800 || Date.now() >= flow.deadline) { this.expireQr(flow); return; }
+          if (result.code === 8821 && result.can_verify) {
+            if (!flow.verificationUrl) {
+              this.qrVerificationHelp("网易云需要安全验证，但当前访问地址未配置独立验证域名。请使用本机控制台或在网易云官网登录。");
+              return;
+            }
+            this.qrCanVerify = true;
+            this.qrText = result.detail;
+            return;
+          }
+          if (result.code === 8821 || result.code === 8830) { this.qrVerificationHelp(result.detail); return; }
+          if (result.code !== 801 && result.code !== 802) throw new Error("网易云未确认登录，请重新获取二维码。");
+          this.qrText = result.code === 802 ? "已扫码，请在手机上点「确认登录」。"
+            : "正在等待网易云音乐 App 扫码。";
+          this.scheduleQr(flow);
+        } catch (error) {
+          if (flow === qrFlow) { this.resetQr(); this.fail(error); }
+        } finally { flow.busy = false; }
+      },
+      async saveCookie(event) {
+        const input = event.target.elements.music_u;
+        const cookie = input.value.trim();
+        input.value = "";
+        this.resetQr();
+        this.authBusy = true;
+        try { this.updateAccount(await api("/api/auth/cookie", {cookie})); this.message("网易云账号已验证并保存"); }
+        catch (error) { this.fail(error); }
+        finally { this.authBusy = false; }
+      },
+      async logout() {
+        this.authBusy = true;
+        this.resetQr();
+        try { this.updateAccount(await api("/api/auth/logout", {})); this.message("已退出本控制台的网易云账号"); }
+        catch (error) { this.fail(error); }
+        finally { this.authBusy = false; }
+      },
+      playlistLabel(item) {
+        const kinds = {liked:"喜欢", saved:"收藏", created:"自建"};
+        return `${kinds[item.kind] || "歌单"} · ${item.name}（${item.track_count} 首）`;
+      },
+      async loadPlaylists(offset) {
+        try {
+          const result = await api(`/api/playlists?offset=${offset}`);
+          this.playlists = offset ? this.playlists.concat(result.playlists) : result.playlists;
+          this.playlistOffset = result.next_offset;
+          if (!this.playlists.length) this.message("该账号没有可读取的歌单。");
+        } catch (error) { this.fail(error); }
+      },
+      morePlaylists() { if (this.hasMorePlaylists) this.loadPlaylists(this.playlistOffset); },
+      selectPlaylist() { if (this.playlistId && !this.musicBusy) this.loadTracks(this.playlistId, 0); },
+      async loadTracks(id, offset) {
+        this.musicBusy = true;
+        try {
+          const data = await api(`/api/playlists/${encodeURIComponent(id)}/tracks?offset=${offset}&limit=${this.pageSize}`);
+          this.songs = data.tracks; this.selected = []; this.songScope = id;
+          this.musicTitle = data.name; this.total = data.total; this.offset = data.offset; this.nextOffset = data.next_offset;
+          if (data.missing_ids.length) this.message(`本页有 ${data.missing_ids.length} 首无法读取。`);
+        } catch (error) { this.fail(error); }
+        finally { this.musicBusy = false; }
+      },
+      async resolveMedia() {
+        this.musicBusy = true;
+        try {
+          const query = new URLSearchParams({value:this.resource.trim(), kind:this.resourceKind});
+          const data = await api(`/api/resolve?${query}`);
+          if (data.kind === "playlist") {
+            this.playlistId = this.playlists.some(item => item.id === data.id) ? data.id : "";
+            await this.loadTracks(data.id, 0);
+          } else {
+            this.playlistId = ""; this.songScope = ""; this.musicTitle = "单曲";
+            this.songs = [data]; this.selected = [data.id]; this.total = 1; this.offset = 0; this.nextOffset = null;
+          }
+        } catch (error) { this.fail(error); }
+        finally { this.musicBusy = false; }
+      },
+      previousPage() { this.loadTracks(this.songScope, Math.max(0, this.offset - this.pageSize)); },
+      nextPage() { if (this.hasNextPage) this.loadTracks(this.songScope, this.nextOffset); },
+      toggleSong(id) { this.selected = this.selected.includes(id) ? this.selected.filter(songId => songId !== id) : this.selected.concat(id); },
+      toggleAll() { this.selected = this.allSelected ? [] : this.songs.map(song => song.id); },
+      async queueSelection() {
+        if (!this.account.logged_in) { this.tab = "auth"; this.message("请先登录网易云，再添加下载任务。", true); return; }
+        this.musicBusy = true;
+        try {
+          const result = await api("/api/tasks/batch", {song_ids:this.selected, playlist:this.songScope ? this.musicTitle.slice(0, 180) : "网易云", quality:this.quality || null});
+          this.message(`已添加 ${result.count} 项任务${result.missing_ids.length ? `，另有 ${result.missing_ids.length} 首无法读取` : ""}。`);
+          this.tab = "tasks";
+          await this.refreshTasks(false);
+        } catch (error) { this.fail(error); }
+        finally { this.musicBusy = false; }
+      },
+      async refreshInbox() {
+        try { this.inbox = await api("/api/ncm/inbox"); }
+        catch (error) { this.fail(error); }
+      },
+      async uploadNcm(event) {
+        const input = event.target.elements.ncm_files;
+        const files = Array.from(input.files);
+        this.ncmBusy = true;
+        let count = 0;
+        const errors = [];
+        try {
+          for (const file of files) {
+            try {
+              if (this.settings.max_upload_bytes && file.size > this.settings.max_upload_bytes) throw new Error("文件超过上传大小限制");
+              const form = new FormData(); form.append("file", file);
+              const result = await api("/api/ncm/upload", form);
+              if (!result.task_id) throw new Error("文件已上传但未能入队，可使用扫描入队");
+              count++;
+            } catch (error) { errors.push(`${file.name}：${error.message}`); }
+          }
+          input.value = "";
+          await this.refreshInbox();
+          this.message(`已提交 ${count} 个 NCM 文件。${errors.length ? ` ${errors.join("；")}` : "可在任务队列查看进度。"}`, errors.length > 0);
+        } finally { this.ncmBusy = false; }
+      },
+      async scanInbox() {
+        this.ncmBusy = true;
+        try {
+          const result = await api("/api/ncm/scan", {});
+          this.message(`发现 ${result.files.length} 个文件，新增 ${result.queued} 个解密任务。`);
+          await this.refreshInbox();
+        } catch (error) { this.fail(error); }
+        finally { this.ncmBusy = false; }
+      },
+      async refreshTasks(showError = true) {
+        try { [this.tasks, this.queue] = await Promise.all([api("/api/tasks"), api("/api/tasks/queue")]); }
+        catch (error) { if (showError) this.fail(error); }
+      },
+      async setQueue(action) {
+        try { this.queue = await api(`/api/tasks/${action}`, {}); }
+        catch (error) { this.fail(error); }
+      },
+      async retryTask(id) {
+        try { await api("/api/tasks/retry", {task_id:id}); this.message("已重新入队"); await this.refreshTasks(false); }
+        catch (error) { this.fail(error); }
+      }
+    };
+  });
+});
+</script>
+<script id="qr-verification-code" type="text/plain">
+// Runs only inside the separate-origin verification frame. No QR handle, account
+// credential or console access is available here.
+(() => {
+  if (window.parent === window) return;
+  const status = document.getElementById("status");
+  const {captcha, device, parentOrigin} = document.body.dataset;
+  const notify = (state, extra = {}) => {
+    window.parent.postMessage({type:"netease-qr-verification", state, ...extra}, parentOrigin);
+  };
+  function loadSdk(url, apiName) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timer = setTimeout(() => { script.remove(); reject(); }, 10000);
+      script.src = url;
+      script.async = true;
+      script.onload = () => {
+        clearTimeout(timer);
+        if (typeof window[apiName] === "function") resolve(window[apiName]);
+        else reject();
+      };
+      script.onerror = () => { clearTimeout(timer); reject(); };
+      document.head.append(script);
+    });
+  }
+  let finishing = false;
+  const startup = setTimeout(() => notify("unavailable"), 20000);
+  const unavailable = () => { clearTimeout(startup); notify("unavailable"); };
+  loadSdk("https://cstaticdun.126.net/load.min.js", "initNECaptcha").then(init => {
+    init({
+      element:"#challenge", captchaId:captcha, mode:"embed", apiVersion:2, protocol:"https",
+      width:"100%",
+      onReady:() => {
+        clearTimeout(startup);
+        status.textContent = "请操作下方的网易易盾组件，完成安全验证。";
+        notify("ready");
+      },
+      onVerify:async (error, result) => {
+        if (error || finishing || typeof result?.validate !== "string" || !result.validate) return;
+        finishing = true;
+        status.textContent = "正在取得网易云设备验证结果…";
+        try {
+          const factory = await loadSdk("https://st.music.163.com/device/signature/create/deviceid.js", "createNEFingerprint");
+          const sdk = factory({appId:device, timeout:6000});
+          const deviceResult = await Promise.race([
+            sdk.getToken(),
+            new Promise((_,reject) => setTimeout(reject, 8000)),
+          ]);
+          if (typeof deviceResult?.token !== "string" || !deviceResult.token) throw new Error();
+          notify("completed", {proof:result.validate, deviceToken:deviceResult.token});
+        } catch (_) { unavailable(); }
+      },
+    }, () => {}, unavailable);
+  }).catch(unavailable);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic-settings>=2.6.0,<3.0.0
+aiosqlite>=0.20.0,<1.0.0
+httpx>=0.27.0,<1.0.0
+python-multipart>=0.0.12,<1.0.0
+pyncm @ git+https://github.com/adrzhou/pyncm.git@6c3d3d36561a309e176887f5d60dae3dec4516b1
+requests>=2.32.0,<3.0.0
+pycryptodome>=3.21.0,<4.0.0
+mutagen>=1.47.0,<2.0.0
+watchdog>=5.0.0,<7.0.0
+segno>=1.6.1,<2.0.0
+
+# 测试依赖
+pytest>=8.3.0,<9.0.0
+pytest-asyncio>=0.24.0,<1.0.0
+
+

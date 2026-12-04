@@ -1,0 +1,26 @@
+services:
+  fnos-ncm-downloader:
+    image: ghcr.io/orangewoker/music2fnos:latest
+    pull_policy: missing
+    restart: unless-stopped
+    ports:
+      - "${HOST_BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-8765}:8000"
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      # 部署到飞牛 OS 前，请替换为飞牛文件管理器「复制原始路径」得到的真实路径
+      - state:/data
+      - ${NAS_MUSIC:-./music}:/music
+      - ${NAS_INBOX:-./inbox}:/ncm_inbox
+
+volumes:
+  state:
+

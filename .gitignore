@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.tmp-pyncm/
+
+# Local secrets & runtime data
+.env
+runtime/
+data/
+*.db
+*.db-journal
+session.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+release/
+music/
+inbox/
+*.tar*
+.env.*
+!.env.example
